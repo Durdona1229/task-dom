@@ -5,6 +5,11 @@
   Считаем, что всегда передается тег, допускающий вставку текста в качестве своего содержимого (P, DIV, I и пр.).
 */
 export function appendToBody(tag, content, count) {
+    for (let i = 0; i < count; i++) {
+        const element = document.createElement(tag);
+        element.textContent = content;
+        document.body.append(element);
+    }
 }
 
 /*
@@ -15,6 +20,20 @@ export function appendToBody(tag, content, count) {
   Сформированное дерево верните в качестве результата работы функции.
 */
 export function generateTree(childrenCount, level) {
+    function createNode(currentLevel) {
+        const div = document.createElement('div');
+        div.className = `item_${currentLevel}`;
+
+        // Если текущий уровень меньше заданной глубины, добавляем потомков
+        if (currentLevel < level) {
+            for (let i = 0; i < childrenCount; i++) {
+                div.append(createNode(currentLevel + 1));
+            }
+        }
+        return div;
+    }
+
+    return createNode(1);
 }
 
 /*
@@ -26,4 +45,25 @@ export function generateTree(childrenCount, level) {
   Сформированное дерево верните в качестве результата работы функции.
 */
 export function replaceNodes() {
+    // 1. Создаем дерево: 2 элемента на узел, глубина 3
+    const tree = generateTree(2, 3);
+
+    // 2. Ищем все узлы второго уровня
+    const itemsLevel2 = tree.querySelectorAll('.item_2');
+
+    // 3. Заменяем каждый узел на SECTION
+    itemsLevel2.forEach((item) => {
+        const section = document.createElement('section');
+        section.className = item.className; // Сохраняем класс item_2
+
+        // Переносим всех потомков из старого div в новый section
+        while (item.firstChild) {
+            section.append(item.firstChild);
+        }
+
+        // Меняем старый узел на новый
+        item.replaceWith(section);
+    });
+
+    return tree;
 }
